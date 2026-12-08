@@ -25,6 +25,7 @@ class OpenMeteoClient(private val http: HttpClient) {
             parameter("latitude", place.lat)
             parameter("longitude", place.lon)
             parameter("timezone", "auto")
+            parameter("past_days", 1)
             parameter("forecast_days", 16)
             parameter(
                 "current",
@@ -67,9 +68,15 @@ class OpenMeteoClient(private val http: HttpClient) {
             uvIndex = hourly?.uvIndex?.getOrNull(currentHourIndex),
         )
 
+        val hourlyStart = if (hourly == null || current == null) 0 else {
+            val prefix = current.time.take(13)
+            val index = hourly.time.indexOfFirst { it.startsWith(prefix) }
+            if (index >= 0) index else 0
+        }
+
         val hourlyPoints = mutableListOf<HourlyPoint>()
         if (hourly != null) {
-            for (i in hourly.time.indices) {
+            for (i in hourlyStart until hourly.time.size) {
                 if (hourlyPoints.size >= 48) break
                 hourlyPoints.add(
                     HourlyPoint(
@@ -83,13 +90,25 @@ class OpenMeteoClient(private val http: HttpClient) {
             }
         }
 
+        val hourlyByDay = HashMap<String, MutableMap<Int, Pair<Int, Double?>>>()
+        if (hourly != null) {
+            hourly.time.forEachIndexed { index, time ->
+                if (time.length < 16) return@forEachIndexed
+                val dayKey = time.substring(0, 10).replace("-", "")
+                val hour = time.substring(11, 13).toIntOrNull() ?: return@forEachIndexed
+                val code = hourly.weatherCode.getOrNull(index) ?: return@forEachIndexed
+                hourlyByDay.getOrPut(dayKey) { HashMap() }[hour] = Pair(code, hourly.temperature.getOrNull(index))
+            }
+        }
+
         val dailyPoints = mutableListOf<DailyPoint>()
         if (daily != null) {
             for (i in daily.time.indices) {
-                if (dailyPoints.size >= 16) break
+                if (dailyPoints.size >= 17) break
+                val dayKey = daily.time[i].replace("-", "")
                 dailyPoints.add(
                     DailyPoint(
-                        date = daily.time[i],
+                        date = dayKey,
                         weatherCode = daily.weatherCode.getOrNull(i) ?: 0,
                         tempMax = daily.tempMax.getOrNull(i) ?: continue,
                         tempMin = daily.tempMin.getOrNull(i) ?: continue,
@@ -97,6 +116,10 @@ class OpenMeteoClient(private val http: HttpClient) {
                         sunrise = daily.sunrise.getOrNull(i) ?: "",
                         sunset = daily.sunset.getOrNull(i) ?: "",
                         uvIndex = daily.uvIndex.getOrNull(i),
+                        morningCode = hourlyByDay[dayKey]?.get(8)?.first,
+                        morningTemp = hourlyByDay[dayKey]?.get(8)?.second,
+                        eveningCode = hourlyByDay[dayKey]?.get(20)?.first,
+                        eveningTemp = hourlyByDay[dayKey]?.get(20)?.second,
                     ),
                 )
             }

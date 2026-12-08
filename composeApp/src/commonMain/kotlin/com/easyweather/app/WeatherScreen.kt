@@ -48,6 +48,7 @@ fun WeatherScreen(
     onSelectCity: (Place) -> Unit,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
+    refreshing: Boolean,
 ) {
     val place = settings.cities.firstOrNull { it.id == settings.selectedId } ?: settings.cities.first()
     Column(
@@ -65,6 +66,23 @@ fun WeatherScreen(
         } else if (bundle == null && error != null) {
             ErrorCard(settings = settings, message = error, onRefresh = onRefresh, onOpenSettings = onOpenSettings)
         } else if (bundle != null) {
+            val cachedAt = bundle.cachedAt
+            if (cachedAt != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "缓存于 " + PlatformClock.localHm(cachedAt * 1000) + (if (refreshing) "，正在刷新…" else ""),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             if (error != null) {
                 Text(
                     text = "刷新失败：" + error,
@@ -78,7 +96,7 @@ fun WeatherScreen(
             if (settings.aqiEnabled && air != null) {
                 AirCard(air = air)
             }
-            HourlyChartSection(points = bundle.hourly, settings = settings)
+            HourlyChartSection(points = bundle.hourly, settings = settings, currentTime = bundle.current?.time)
             ForecastChartSection(bundle = bundle, settings = settings)
             Footer(bundle = bundle)
         }

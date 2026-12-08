@@ -33,7 +33,7 @@ jobs:
           gradle-home-cache-cleanup: true
 
       - name: Build Kotlin framework
-        run: gradle :composeApp:linkReleaseFrameworkIosArm64 --stacktrace
+        run: gradle :composeApp:linkDebugFrameworkIosArm64 --build-cache --parallel --stacktrace
 
       - name: Install xcodegen
         run: brew install xcodegen
@@ -45,14 +45,14 @@ jobs:
       - name: Build unsigned app
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
-            -configuration Release -sdk iphoneos -derivedDataPath build/xcode \
+            -configuration Debug -sdk iphoneos -derivedDataPath build/xcode -quiet \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             OTHER_LDFLAGS="-framework ComposeApp"
 
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
-          cp -R build/xcode/Build/Products/Release-iphoneos/iosApp.app Payload/
+          cp -R build/xcode/Build/Products/Debug-iphoneos/iosApp.app Payload/
           zip -qry easyweather-unsigned.ipa Payload
 
       - uses: actions/upload-artifact@v4
@@ -64,7 +64,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-nightly
-          name: iOS 每日构建（未签名，不稳定）
+          name: iOS 测试构建（未签名，不稳定）
           prerelease: true
           body: |
             > 本页由 GitHub Actions 自动发布，未经过完整测试，可能无法运行。

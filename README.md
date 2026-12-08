@@ -29,7 +29,7 @@
 
 ## 下载（自动预发行版）
 
-所有编译都在 GitHub Actions 上完成，每次构建会自动发布为 **预发行版（prerelease）**，固定 tag 覆盖更新。
+所有编译都在 GitHub Actions 上完成，每次构建会自动发布为 **测试构建（prerelease）**，固定 tag 覆盖更新。
 预发行版未经完整测试，可能无法运行，仅供试用；正式版本会在打 tag 时单独发布。
 
 | 平台 | 页面 | ghproxy 加速下载 |
@@ -43,7 +43,7 @@ ghproxy 用法：在任意 GitHub 链接前加 `https://cdn.gh-proxy.com/`。
 
 ## 构建
 
-- android.yml：debug APK（arm64，仓库 testkey 签名）、release 未签名 APK、minSdk 降到 19 的改包 APK
+- android.yml：debug APK（arm64，仓库 testkey 签名）、minSdk 降到 19 的改包 APK
 - ios.yml：未签名 IPA（需自行签名）
 - server.yml：服务端发行包
 

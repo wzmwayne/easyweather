@@ -13,10 +13,11 @@ object Dates {
     }
 
     fun ymd(text: String): Triple<Int, Int, Int>? {
-        if (text.length < 8) return null
-        val y = text.substring(0, 4).toIntOrNull() ?: return null
-        val m = text.substring(4, 6).toIntOrNull() ?: return null
-        val d = text.substring(6, 8).toIntOrNull() ?: return null
+        val compact = text.replace("-", "")
+        if (compact.length < 8) return null
+        val y = compact.substring(0, 4).toIntOrNull() ?: return null
+        val m = compact.substring(4, 6).toIntOrNull() ?: return null
+        val d = compact.substring(6, 8).toIntOrNull() ?: return null
         return Triple(y, m, d)
     }
 

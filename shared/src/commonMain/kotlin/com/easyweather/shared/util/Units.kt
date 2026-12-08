@@ -45,8 +45,9 @@ object Units {
     }
 
     fun dateShort(date: String): String {
-        if (date.length != 8) return date
-        return date.substring(4, 6) + "-" + date.substring(6, 8)
+        val compact = date.replace("-", "")
+        if (compact.length != 8) return date
+        return compact.substring(4, 6) + "-" + compact.substring(6, 8)
     }
 
     fun windDirectionText(degrees: Int): String {

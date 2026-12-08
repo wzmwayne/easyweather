@@ -16,6 +16,7 @@ import com.easyweather.shared.model.DataMode
 import com.easyweather.shared.model.Place
 import com.easyweather.shared.model.WeatherBundle
 import com.easyweather.shared.settings.SettingsRepository
+import kotlinx.coroutines.isActive
 
 @Composable
 fun App(services: PlatformServices = NoopServices) {
@@ -24,6 +25,7 @@ fun App(services: PlatformServices = NoopServices) {
     var settings by remember { mutableStateOf(settingsRepository.state.value) }
     var bundle by remember { mutableStateOf<WeatherBundle?>(null) }
     var loading by remember { mutableStateOf(true) }
+    var refreshing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var refreshToken by remember { mutableStateOf(0) }
@@ -35,19 +37,32 @@ fun App(services: PlatformServices = NoopServices) {
     val place = settings.cities.firstOrNull { it.id == settings.selectedId } ?: settings.cities.first()
 
     LaunchedEffect(place.id, settings.mode, settings.aqiEnabled, refreshToken) {
-        loading = true
+        val cached = weatherRepository.cache(place)
+        bundle = cached?.let { if (it.cachedAt != null) it else it.copy(cachedAt = it.generatedAt) }
         error = null
+        loading = bundle == null
+        refreshing = true
         try {
-            bundle = if (settings.mode == DataMode.LOCAL) {
+            val fresh = if (settings.mode == DataMode.LOCAL) {
                 weatherRepository.loadLocal(place, settings.aqiEnabled)
             } else {
                 weatherRepository.loadOnline(settings.serverUrl, place, settings.aqiEnabled)
             }
+            if (isActive) bundle = fresh
         } catch (t: Throwable) {
-            bundle = null
-            error = t.message ?: "加载失败"
+            if (isActive) {
+                if (bundle == null) {
+                    error = t.message ?: "加载失败"
+                } else {
+                    error = "刷新失败：" + (t.message ?: "网络异常")
+                }
+            }
+        } finally {
+            if (isActive) {
+                loading = false
+                refreshing = false
+            }
         }
-        loading = false
     }
 
     EasyWeatherTheme(mode = settings.theme) {
@@ -68,6 +83,7 @@ fun App(services: PlatformServices = NoopServices) {
                 error = error,
                 onSelectCity = { city: Place -> settingsRepository.update { it.copy(selectedId = city.id) } },
                 onRefresh = { refreshToken = refreshToken + 1 },
+                refreshing = refreshing,
                 onOpenSettings = { showSettings = true },
             )
         }

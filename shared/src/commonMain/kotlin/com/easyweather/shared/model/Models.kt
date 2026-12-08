@@ -62,6 +62,10 @@ data class DailyPoint(
     val sunrise: String = "",
     val sunset: String = "",
     val uvIndex: Double? = null,
+    val morningCode: Int? = null,
+    val eveningCode: Int? = null,
+    val morningTemp: Double? = null,
+    val eveningTemp: Double? = null,
 )
 
 @Serializable

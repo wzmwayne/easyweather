@@ -17,7 +17,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.easyweather.app
         INFOPLIST_FILE: iosApp/Info.plist
-        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../composeApp/build/bin/iosArm64/releaseFramework
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../composeApp/build/bin/iosArm64/debugFramework
         OTHER_LDFLAGS: -framework ComposeApp
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"

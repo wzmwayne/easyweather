@@ -41,7 +41,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: server-nightly
-          name: 服务端每日构建（不稳定）
+          name: 服务端测试构建（不稳定）
           prerelease: true
           body: |
             > 本页由 GitHub Actions 自动发布，未经过完整测试。
