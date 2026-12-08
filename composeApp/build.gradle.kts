@@ -49,7 +49,7 @@ kotlin {
 
 android {
     namespace = "com.easyweather.app"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.easyweather"

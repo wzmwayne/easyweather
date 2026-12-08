@@ -43,7 +43,7 @@ kotlin {
 
 android {
     namespace = "com.easyweather.shared"
-    compileSdk = 36
+    compileSdk = 35
     defaultConfig {
         minSdk = 21
     }
