@@ -224,8 +224,8 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
                                     color = if (dayAccent) accent else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (dayAccent) FontWeight.Bold else FontWeight.Normal,
                                 )
-                                WeatherSlice("早", day.morningCode, day.morningTemp, settings)
-                                WeatherSlice("晚", day.eveningCode, day.eveningTemp, settings)
+                                WeatherSlice("早", day.morningCode, day.morningTemp, settings, true)
+                                WeatherSlice("晚", day.eveningCode, day.eveningTemp, settings, false)
                             }
                         }
                     }
@@ -291,7 +291,7 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
 }
 
 @Composable
-private fun WeatherSlice(label: String, code: Int?, temp: Double?, settings: AppSettings) {
+private fun WeatherSlice(label: String, code: Int?, temp: Double?, settings: AppSettings, isDay: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = label,
@@ -299,7 +299,7 @@ private fun WeatherSlice(label: String, code: Int?, temp: Double?, settings: App
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
         )
         Text(
-            text = code?.let { weatherSymbol(it, true) } ?: "·",
+            text = code?.let { weatherSymbol(it, isDay) } ?: "·",
             fontSize = 14.sp,
             modifier = Modifier.padding(horizontal = 2.dp),
         )
