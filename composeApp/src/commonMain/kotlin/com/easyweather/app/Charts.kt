@@ -123,9 +123,11 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
     if (days.isEmpty()) return
     val step = 36.dp
     val dim = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+    val trend = bundle.trend
+    val trendError = trend?.error
     val note = when {
-        bundle.trend?.error != null -> "趋势数据暂不可用：" + bundle.trend.error
-        bundle.trend?.points.isNullOrEmpty() -> "趋势数据暂不可用"
+        trendError != null -> "趋势数据暂不可用：" + trendError
+        trend?.points.isNullOrEmpty() -> "趋势数据暂不可用"
         else -> "17 天后为趋势数据（灰色虚线），非精确预报"
     }
 
