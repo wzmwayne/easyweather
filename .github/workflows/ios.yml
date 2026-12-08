@@ -20,8 +20,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-\${{ runner.os }}-\${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: konan-\${{ runner.os }}-
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
 
       - uses: gradle/actions/setup-gradle@v4
         with:
