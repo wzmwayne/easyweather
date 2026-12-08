@@ -1,0 +1,64 @@
+name: android
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.5'
+
+      - name: Build APKs
+        run: |
+          gradle :composeApp:assembleDebug --stacktrace
+          gradle :composeApp:assembleRelease --stacktrace
+
+      - name: Unit tests
+        run: gradle :shared:jvmTest --stacktrace
+
+      - name: Patch low minSdk APK
+        run: |
+          set -e
+          APK=$(ls composeApp/build/outputs/apk/debug/*.apk | head -n 1)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apktool
+          apktool d -f "$APK" -o /tmp/patched
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path("/tmp/patched/apktool.yml")
+          s = p.read_text()
+          s = re.sub(r"minSdkVersion:\s*'?\d+'?", "minSdkVersion: 19", s)
+          p.write_text(s)
+          PY
+          apktool b /tmp/patched -o /tmp/low-unsigned.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BT/zipalign" -f 4 /tmp/low-unsigned.apk /tmp/low-aligned.apk
+          "$BT/apksigner" sign --ks keystore/testkey.jks --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias androiddebugkey --out app-lowmin19.apk /tmp/low-aligned.apk
+          mkdir -p out
+          cp "$APK" out/app-debug-arm64.apk
+          cp app-lowmin19.apk out/app-lowmin19-arm64.apk
+          cp composeApp/build/outputs/apk/release/*.apk out/ || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: out/

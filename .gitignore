@@ -1,0 +1,16 @@
+*.iml
+.idea/
+.gradle/
+build/
+local.properties
+captures/
+.DS_Store
+*.apk
+*.aab
+*.ipa
+.keystore
+keystore.properties
+.kotlin/
+data/cities.json
+iosApp/*.xcodeproj
+iosApp/Payload/

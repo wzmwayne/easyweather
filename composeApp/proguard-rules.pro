@@ -1,0 +1,4 @@
+-dontwarn org.slf4j.**
+-keepclassmembers class com.easyweather.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-dontwarn kotlinx.serialization.**

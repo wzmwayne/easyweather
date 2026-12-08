@@ -1,0 +1,11 @@
+services:
+  weather:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: easyweather-server:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
