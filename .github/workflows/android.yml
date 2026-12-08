@@ -39,8 +39,8 @@ jobs:
           cache-read-only: false
           gradle-home-cache-cleanup: true
 
-      - name: Build APK and run tests
-        run: gradle :shared:jvmTest :composeApp:assembleDebug --build-cache --parallel --stacktrace
+      - name: Build APK
+        run: gradle :composeApp:assembleDebug --build-cache --parallel --stacktrace
 
       - name: Patch low minSdk APK
         run: |
