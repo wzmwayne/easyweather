@@ -104,7 +104,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "easyweather"
-            packageVersion = "0.1.0"
+            packageVersion = "1.0.0"
         }
     }
 }
