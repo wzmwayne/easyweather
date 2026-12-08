@@ -13,14 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -34,14 +31,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.easyweather.shared.model.AppSettings
 import com.easyweather.shared.model.AirQuality
-import com.easyweather.shared.model.DailyPoint
+import com.easyweather.shared.model.AppSettings
+import com.easyweather.shared.model.DataMode
 import com.easyweather.shared.model.Place
-import com.easyweather.shared.model.TrendBlock
-import com.easyweather.shared.model.TrendPoint
 import com.easyweather.shared.model.WeatherBundle
-import com.easyweather.shared.util.Dates
 import com.easyweather.shared.util.PlatformClock
 import com.easyweather.shared.util.Units
 
@@ -84,9 +78,8 @@ fun WeatherScreen(
             if (settings.aqiEnabled && air != null) {
                 AirCard(air = air)
             }
-            HourlySection(bundle = bundle, settings = settings)
-            DailySection(bundle = bundle, settings = settings)
-            TrendSection(trend = bundle.trend)
+            HourlyChartSection(points = bundle.hourly, settings = settings)
+            ForecastChartSection(bundle = bundle, settings = settings)
             Footer(bundle = bundle)
         }
         Spacer(modifier = Modifier.height(24.dp))
@@ -126,7 +119,7 @@ private fun ErrorCard(settings: AppSettings, message: String, onRefresh: () -> U
             Text(text = message, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = if (settings.mode == com.easyweather.shared.model.DataMode.LOCAL) {
+                text = if (settings.mode == DataMode.LOCAL) {
                     "本地模式需要直接访问上游数据源，请检查网络；也可以切换到在线模式。"
                 } else {
                     "在线模式需要可用的服务器地址，可在设置中修改。"
@@ -250,165 +243,6 @@ private fun aqiColor(aqi: Int?): Color {
         v <= 200 -> Color(0xFFF44336)
         v <= 300 -> Color(0xFF9C27B0)
         else -> Color(0xFF7B1FA2)
-    }
-}
-
-@Composable
-private fun HourlySection(bundle: WeatherBundle, settings: AppSettings) {
-    Column(modifier = Modifier.padding(top = 20.dp)) {
-        Text(text = "48 小时预报", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-        Spacer(modifier = Modifier.height(10.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            items(bundle.hourly) { point ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = Units.hourText(point.time, settings.hour24),
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = weatherSymbol(point.weatherCode, point.isDay), fontSize = 20.sp)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = Units.temperature(point.temperature, settings.tempUnit), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (point.precipitationProbability > 0) point.precipitationProbability.toString() + "%" else " ",
-                        fontSize = 10.sp,
-                        color = Color(0xFF4A90E2),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DailySection(bundle: WeatherBundle, settings: AppSettings) {
-    val today = PlatformClock.today()
-    val tomorrow = Dates.addDays(today, 1)
-    Column(modifier = Modifier.padding(top = 22.dp)) {
-        Text(text = "16 天预报", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-        Spacer(modifier = Modifier.height(8.dp))
-        for (day in bundle.daily) {
-            DailyRow(day = day, settings = settings, today = today, tomorrow = tomorrow)
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-        }
-    }
-}
-
-@Composable
-private fun DailyRow(day: DailyPoint, settings: AppSettings, today: String, tomorrow: String) {
-    val label = when (day.date) {
-        today -> "今天"
-        tomorrow -> "明天"
-        else -> Dates.weekdayText(day.date)
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = label, fontSize = 13.sp, modifier = Modifier.width(44.dp))
-        Text(
-            text = Units.dateShort(day.date),
-            fontSize = 11.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-            modifier = Modifier.width(46.dp),
-        )
-        Text(text = weatherSymbol(day.weatherCode, true), fontSize = 16.sp, modifier = Modifier.width(28.dp))
-        Text(text = weatherText(day.weatherCode), fontSize = 12.sp, modifier = Modifier.weight(1f))
-        Text(
-            text = if (day.precipitationProbability > 0) day.precipitationProbability.toString() + "%" else "",
-            fontSize = 11.sp,
-            color = Color(0xFF4A90E2),
-            modifier = Modifier.width(40.dp),
-        )
-        Text(
-            text = Units.temperature(day.tempMin, settings.tempUnit),
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-            modifier = Modifier.width(44.dp),
-        )
-        Text(
-            text = Units.temperature(day.tempMax, settings.tempUnit),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.width(44.dp),
-        )
-    }
-}
-
-@Composable
-private fun TrendSection(trend: TrendBlock?) {
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 22.dp), shape = RoundedCornerShape(16.dp)) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = "16-40 天趋势", fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Spacer(modifier = Modifier.height(10.dp))
-            if (trend == null || trend.points.isEmpty()) {
-                Text(
-                    text = "趋势数据暂不可用：" + (trend?.error ?: "上游未返回数据"),
-                    fontSize = 12.sp,
-                    color = Color(0xFFE0A030),
-                )
-            } else {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    items(trend.points) { point ->
-                        TrendItem(point)
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = trend?.note ?: "趋势数据，非精确预报",
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun TrendItem(point: TrendPoint) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(56.dp)) {
-        Text(
-            text = Units.dateShort(point.date),
-            fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = point.tempMax?.let { Units.round1(it) + "°" } ?: "—",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-        )
-        Text(
-            text = point.tempMin?.let { Units.round1(it) + "°" } ?: "—",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        val anomaly = point.anomaly
-        val text = if (anomaly == null) "—" else (if (anomaly >= 0) "偏暖 " else "偏冷 ") + Units.round1(kotlin.math.abs(anomaly)) + "°"
-        Text(
-            text = text,
-            fontSize = 10.sp,
-            color = when {
-                anomaly == null -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                anomaly > 0.5 -> Color(0xFFE0703C)
-                anomaly < -0.5 -> Color(0xFF4A90E2)
-                else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-            },
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        val strength = if (anomaly == null) 0f else (kotlin.math.abs(anomaly) / 5.0).coerceAtMost(1.0).toFloat()
-        Box(
-            modifier = Modifier
-                .height(3.dp)
-                .width((strength * 40 + 2).dp)
-                .background(
-                    if (anomaly != null && anomaly > 0.5) Color(0xFFE0703C) else if (anomaly != null && anomaly < -0.5) Color(0xFF4A90E2) else Color(0xFF9E9E9E),
-                    RoundedCornerShape(2.dp),
-                ),
-        )
     }
 }
 

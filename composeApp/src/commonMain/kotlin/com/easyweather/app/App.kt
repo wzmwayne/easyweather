@@ -1,11 +1,15 @@
 package com.easyweather.app
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.easyweather.shared.data.WeatherRepository
 import com.easyweather.shared.model.AppSettings
 import com.easyweather.shared.model.DataMode
@@ -47,6 +51,7 @@ fun App(services: PlatformServices = NoopServices) {
     }
 
     EasyWeatherTheme(mode = settings.theme) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         if (showSettings) {
             SettingsScreen(
                 settings = settings,
@@ -65,6 +70,7 @@ fun App(services: PlatformServices = NoopServices) {
                 onRefresh = { refreshToken = refreshToken + 1 },
                 onOpenSettings = { showSettings = true },
             )
+        }
         }
     }
 }

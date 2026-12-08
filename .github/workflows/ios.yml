@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -56,3 +59,19 @@ jobs:
         with:
           name: ios-ipa
           path: easyweather-unsigned.ipa
+      - name: Publish prerelease
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-nightly
+          name: iOS 每日构建（未签名，不稳定）
+          prerelease: true
+          body: |
+            > 本页由 GitHub Actions 自动发布，未经过完整测试，可能无法运行。
+
+            IPA 为未签名包，需要通过 AltStore、Sideloadly 等工具自行签名安装。
+
+            国内下载可使用 ghproxy：`https://cdn.gh-proxy.com/` + 本页文件链接。
+          files: easyweather-unsigned.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

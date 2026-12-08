@@ -16,33 +16,53 @@ fun EasyWeatherTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.LIGHT -> false
         else -> true
     }
+    val black = mode == ThemeMode.BLACK
     val background = when {
-        mode == ThemeMode.BLACK -> Color.Black
+        black -> Color.Black
         dark -> Color(0xFF121212)
         else -> Color(0xFFF4F5F7)
     }
     val surface = when {
-        mode == ThemeMode.BLACK -> Color(0xFF0A0A0A)
-        dark -> Color(0xFF1C1C1E)
+        black -> Color(0xFF0B0B0B)
+        dark -> Color(0xFF1B1B1D)
         else -> Color.White
     }
     val scheme = if (dark) {
         darkColorScheme(
             primary = Color(0xFF7AAEFF),
+            onPrimary = Color(0xFF00204A),
+            secondary = Color(0xFF9CC0FF),
             background = background,
+            onBackground = Color(0xFFE9E9EC),
             surface = surface,
-            surfaceVariant = surface,
-            onBackground = Color(0xFFECECEC),
-            onSurface = Color(0xFFECECEC),
+            onSurface = Color(0xFFE9E9EC),
+            surfaceVariant = if (black) Color(0xFF141414) else Color(0xFF252528),
+            onSurfaceVariant = Color(0xFFB9B9BF),
+            surfaceContainerLowest = if (black) Color.Black else Color(0xFF131315),
+            surfaceContainerLow = surface,
+            surfaceContainer = if (black) Color(0xFF101010) else Color(0xFF202023),
+            surfaceContainerHigh = if (black) Color(0xFF161616) else Color(0xFF26262A),
+            surfaceContainerHighest = if (black) Color(0xFF1C1C1C) else Color(0xFF2E2E33),
+            outline = Color(0xFF4A4A50),
+            outlineVariant = Color(0xFF333338),
+            error = Color(0xFFFF8A80),
         )
     } else {
         lightColorScheme(
             primary = Color(0xFF2F6BFF),
             background = background,
-            surface = surface,
-            surfaceVariant = surface,
             onBackground = Color(0xFF1A1A1A),
+            surface = surface,
             onSurface = Color(0xFF1A1A1A),
+            surfaceVariant = Color(0xFFEDEFF3),
+            onSurfaceVariant = Color(0xFF5A5F66),
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = Color.White,
+            surfaceContainer = Color(0xFFF7F8FA),
+            surfaceContainerHigh = Color(0xFFEFF1F4),
+            surfaceContainerHighest = Color(0xFFE7EAEE),
+            outline = Color(0xFFC7CBD1),
+            outlineVariant = Color(0xFFDDE0E4),
         )
     }
     MaterialTheme(colorScheme = scheme, content = content)

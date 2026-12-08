@@ -27,15 +27,27 @@
     docs/        # API 与数据格式说明
     tools/       # 城市库生成脚本
 
+## 下载（自动预发行版）
+
+所有编译都在 GitHub Actions 上完成，每次构建会自动发布为 **预发行版（prerelease）**，固定 tag 覆盖更新。
+预发行版未经完整测试，可能无法运行，仅供试用；正式版本会在打 tag 时单独发布。
+
+| 平台 | 页面 | ghproxy 加速下载 |
+| --- | --- | --- |
+| Android（arm64） | [android-nightly](https://github.com/wzmwayne/easyweather/releases/tag/android-nightly) | [app-debug-arm64.apk](https://cdn.gh-proxy.com/https://github.com/wzmwayne/easyweather/releases/download/android-nightly/app-debug-arm64.apk) |
+| Android 低版本改包（实验） | 同上 | [app-lowmin19-arm64.apk](https://cdn.gh-proxy.com/https://github.com/wzmwayne/easyweather/releases/download/android-nightly/app-lowmin19-arm64.apk) |
+| iOS（未签名，需自行签名） | [ios-nightly](https://github.com/wzmwayne/easyweather/releases/tag/ios-nightly) | [easyweather-unsigned.ipa](https://cdn.gh-proxy.com/https://github.com/wzmwayne/easyweather/releases/download/ios-nightly/easyweather-unsigned.ipa) |
+| 服务端 | [server-nightly](https://github.com/wzmwayne/easyweather/releases/tag/server-nightly) | [easyweather-server.zip](https://cdn.gh-proxy.com/https://github.com/wzmwayne/easyweather/releases/download/server-nightly/easyweather-server.zip) |
+
+ghproxy 用法：在任意 GitHub 链接前加 `https://cdn.gh-proxy.com/`。
+
 ## 构建
 
-所有编译都在 GitHub Actions 上完成，见 .github/workflows/：
-
-- android.yml：debug APK（arm64，测试签名）、release APK（未签名）、minSdk 降到 19 的改包 APK
+- android.yml：debug APK（arm64，仓库 testkey 签名）、release 未签名 APK、minSdk 降到 19 的改包 APK
 - ios.yml：未签名 IPA（需自行签名）
 - server.yml：服务端发行包
 
-workflow 产物在对应运行记录的 Artifacts 中下载。
+三条流水线都会上传 Artifact，并自动更新对应的 prerelease。
 
 ## 数据源
 
@@ -46,6 +58,7 @@ workflow 产物在对应运行记录的 Artifacts 中下载。
 ## 限制
 
 - Compose Multiplatform 的 Android 下限为 API 21；minSdk 19 的改包仅供测试，不保证在 Android 4.4 上稳定运行
+- 城市库部分区县暂用驻地坐标近似，天气数据可能按城市中心返回
 - 趋势数据为统计参考，不是精确预报
 - 不收集任何用户数据，无第三方统计 SDK
 

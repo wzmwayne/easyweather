@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -67,3 +70,21 @@ jobs:
         with:
           name: android-apks
           path: out/
+      - name: Publish prerelease
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-nightly
+          name: Android 每日构建（不稳定）
+          prerelease: true
+          body: |
+            > 本页由 GitHub Actions 自动发布，每次构建覆盖，未经过完整测试，可能无法运行。
+
+            - `app-debug-arm64.apk`：arm64 debug 包，仓库 testkey 签名，可直接安装
+            - `app-lowmin19-arm64.apk`：minSdk 降到 19 的改包，实验性质，Android 4.4 不保证可用
+            - `app-release-unsigned.apk`：release 未签名包，需自行签名
+
+            国内下载可使用 ghproxy：`https://cdn.gh-proxy.com/` + 本页文件链接。
+          files: out/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

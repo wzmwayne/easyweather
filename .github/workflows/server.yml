@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +33,20 @@ jobs:
         with:
           name: server-dist
           path: server/build/install/easyweather-server/
+      - name: Package
+        run: cd server/build/install && zip -qry easyweather-server.zip easyweather-server
+
+      - name: Publish prerelease
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: server-nightly
+          name: 服务端每日构建（不稳定）
+          prerelease: true
+          body: |
+            > 本页由 GitHub Actions 自动发布，未经过完整测试。
+
+            解压后运行 `bin/easyweather-server`，或使用仓库内 `server/Dockerfile` 构建镜像。
+          files: server/build/install/easyweather-server.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
