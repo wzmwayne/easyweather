@@ -28,6 +28,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.5'
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
 
       - name: Build APKs
         run: |

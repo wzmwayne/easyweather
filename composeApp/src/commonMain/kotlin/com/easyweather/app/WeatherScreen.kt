@@ -80,8 +80,9 @@ fun WeatherScreen(
                 )
             }
             CurrentCard(bundle = bundle, settings = settings)
-            if (settings.aqiEnabled && bundle.air != null) {
-                AirCard(air = bundle.air)
+            val air = bundle.air
+            if (settings.aqiEnabled && air != null) {
+                AirCard(air = air)
             }
             HourlySection(bundle = bundle, settings = settings)
             DailySection(bundle = bundle, settings = settings)

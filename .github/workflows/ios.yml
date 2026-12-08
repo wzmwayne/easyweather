@@ -17,9 +17,17 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-\${{ runner.os }}-\${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-\${{ runner.os }}-
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.5'
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
 
       - name: Build Kotlin framework
         run: gradle :composeApp:linkReleaseFrameworkIosArm64 --stacktrace

@@ -3,12 +3,13 @@ package com.easyweather.shared.util
 import com.easyweather.shared.model.AppSettings
 import com.easyweather.shared.model.TempUnit
 import com.easyweather.shared.model.WindUnit
+import kotlin.math.round
 
 object Units {
 
     fun temperature(celsius: Double, unit: TempUnit): String {
         val value = if (unit == TempUnit.F) celsius * 9.0 / 5.0 + 32.0 else celsius
-        return (Math.round(value * 10.0) / 10.0).toString().removeSuffix(".0") + "°"
+        return (round(value * 10.0) / 10.0).toString().removeSuffix(".0") + "°"
     }
 
     fun temperatureValue(celsius: Double, unit: TempUnit): Double {
@@ -30,7 +31,7 @@ object Units {
     }
 
     fun round1(value: Double): String {
-        return (Math.round(value * 10.0) / 10.0).toString().removeSuffix(".0")
+        return (round(value * 10.0) / 10.0).toString().removeSuffix(".0")
     }
 
     fun hourText(isoTime: String, hour24: Boolean): String {
