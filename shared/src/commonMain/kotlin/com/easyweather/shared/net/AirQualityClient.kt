@@ -40,7 +40,7 @@ class AirQualityClient(private val http: HttpClient) {
         val pm10 = hourly?.pm10?.let { mean(it) } ?: current?.pm10
         val so2 = hourly?.so2?.let { mean(it) } ?: current?.so2
         val no2 = hourly?.no2?.let { mean(it) } ?: current?.no2
-        val o3 = hourly?.o3?.let { mean(it) } ?: current?.o3
+        val o3 = hourly?.ozone?.let { mean(it) } ?: current?.ozone
         val co = hourly?.co?.let { mean(it) } ?: current?.co
 
         return Aqi.compute(pm25, pm10, so2, no2, o3, co, current?.usAqi)
