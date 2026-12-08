@@ -20,6 +20,7 @@ actual object PlatformClock {
         val formatter = NSDateFormatter()
         formatter.dateFormat = "HH:mm"
         formatter.timeZone = NSTimeZone.localTimeZone
-        return formatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(millis / 1000.0))
+        val referenceSeconds = millis / 1000.0 - 978307200.0
+        return formatter.stringFromDate(NSDate(timeIntervalSinceReferenceDate = referenceSeconds))
     }
 }
