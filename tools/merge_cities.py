@@ -44,9 +44,12 @@ for c in counties:
     admin2 = "" if c["city"] == c["province"] else c["city"]
     entries.append((c["province"], c["name"], 3, c["code"], c["lat"], c["lon"]))
 
+nmc_by_code = {c["code"]: c.get("nmcCode", "") for c in counties}
+
 lines = []
 def add(code, name, admin1, admin2, level, lat, lon):
-    lines.append("%s|%s|%s|%s|%d|%s|%s" % (code, name, admin1, admin2, level, lat, lon))
+    nmc = nmc_by_code.get(code, "")
+    lines.append("%s|%s|%s|%s|%d|%s|%s|%s" % (code, name, admin1, admin2, level, lat, lon, nmc))
 
 for province, _, level, code, lat, lon in [e for e in entries if e[2] == 1]:
     add(code, province, "", "", 1, lat, lon)

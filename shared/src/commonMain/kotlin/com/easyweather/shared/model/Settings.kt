@@ -24,6 +24,7 @@ val DEFAULT_PLACE = Place(
     timezone = "Asia/Shanghai",
     level = 1,
     cmaCode = "101010100",
+    nmcCode = "Wqsps",
 )
 
 @Serializable

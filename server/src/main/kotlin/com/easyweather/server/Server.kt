@@ -71,6 +71,7 @@ fun Application.module() {
                 lon = lon,
                 timezone = call.parameters["timezone"] ?: "Asia/Shanghai",
                 cmaCode = call.parameters["cma"] ?: "",
+                nmcCode = call.parameters["nmc"] ?: "",
             )
             val key = place.id + "|" + air
             val now = PlatformClock.nowMillis() / 1000

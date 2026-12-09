@@ -25,6 +25,7 @@ object CityCatalog {
                     lon = lon,
                     timezone = "Asia/Shanghai",
                     cmaCode = parts[0],
+                    nmcCode = parts.getOrNull(7) ?: "",
                 )
             }
             .toList()

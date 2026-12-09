@@ -43,6 +43,7 @@ class WeatherRepository(
                 parameter("admin2", place.admin2)
                 parameter("timezone", place.timezone)
                 parameter("cma", place.cmaCode)
+                parameter("nmc", place.nmcCode)
                 parameter("air", includeAir)
             }.body()
             saveCache(bundle)

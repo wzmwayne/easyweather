@@ -4,6 +4,7 @@ import com.easyweather.shared.model.WeatherBundle
 import com.easyweather.shared.model.Place
 import com.easyweather.shared.net.AirQualityClient
 import com.easyweather.shared.net.CmaTrendClient
+import com.easyweather.shared.net.NmcClient
 import com.easyweather.shared.net.OpenMeteoClient
 import com.easyweather.shared.net.createHttpClient
 import com.easyweather.shared.util.PlatformClock
@@ -16,28 +17,41 @@ class WeatherService(private val http: HttpClient = createHttpClient()) {
     private val meteo = OpenMeteoClient(http)
     private val air = AirQualityClient(http)
     private val trend = CmaTrendClient(http)
+    private val nmc = NmcClient(http)
 
     suspend fun load(place: Place, includeAir: Boolean): WeatherBundle = coroutineScope {
         val forecastJob = async { meteo.forecast(place) }
         val airJob = if (includeAir) async { runCatching { air.load(place) }.getOrNull() } else null
         val trendJob = async { trend.load(place.cmaCode) }
+        val nmcJob = async {
+            if (place.nmcCode.isBlank()) null else runCatching { nmc.load(place.nmcCode) }.getOrNull()
+        }
 
         val forecast = forecastJob.await()
         val airValue = airJob?.await()
         val trendValue = trendJob.await()
+        val nmcValue = nmcJob.await()
 
         val notes = mutableListOf<String>()
-        if (includeAir && airValue == null) notes.add("空气质量数据暂不可用")
+        if (includeAir && airValue == null && nmcValue?.air == null) notes.add("空气质量数据暂不可用")
+
+        val current = nmcValue?.current ?: forecast.current
+        val daily = forecast.daily.map { day -> nmcValue?.daily?.get(day.date) ?: day }
+        if (nmcValue != null) {
+            notes.add("实况与 7 天预报来自中央气象台，其余来自 Open-Meteo")
+        } else if (place.nmcCode.isNotBlank()) {
+            notes.add("中央气象台数据暂不可用，已回退 Open-Meteo")
+        }
 
         WeatherBundle(
             generatedAt = PlatformClock.nowMillis() / 1000,
-            source = "open-meteo",
+            source = if (nmcValue != null) "nmc+open-meteo" else "open-meteo",
             place = place,
-            current = forecast.current,
+            current = current,
             hourly = forecast.hourly,
-            daily = forecast.daily,
+            daily = daily,
             trend = trendValue,
-            air = airValue,
+            air = nmcValue?.air ?: airValue,
             notes = notes,
         )
     }

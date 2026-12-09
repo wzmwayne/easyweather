@@ -13,6 +13,7 @@ data class Place(
     val timezone: String = "Asia/Shanghai",
     val level: Int = 3,
     val cmaCode: String = "",
+    val nmcCode: String = "",
 ) {
     val displayName: String
         get() {
