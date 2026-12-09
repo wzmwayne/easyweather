@@ -72,7 +72,9 @@ fun HourlyChartSection(points: List<HourlyPoint>, settings: AppSettings, current
 
     LaunchedEffect(currentIndex, points.size) {
         snapshotFlow { scrollState.maxValue }.first { it > 0 }
-        val target = with(density) { (step * currentIndex.toFloat()).toPx() } - 40.dp.toPx()
+        val target = with(density) {
+            (step * currentIndex.toFloat()).toPx() - 40.dp.toPx()
+        }
         scrollState.scrollTo(target.toInt().coerceIn(0, scrollState.maxValue))
     }
 
@@ -180,7 +182,9 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
 
     LaunchedEffect(todayIndex, days.size) {
         snapshotFlow { scrollState.maxValue }.first { it > 0 }
-        val target = with(density) { (step * todayIndex.toFloat()).toPx() } - 30.dp.toPx()
+        val target = with(density) {
+            (step * todayIndex.toFloat()).toPx() - 30.dp.toPx()
+        }
         scrollState.scrollTo(target.toInt().coerceIn(0, scrollState.maxValue))
     }
 
