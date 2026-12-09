@@ -40,7 +40,20 @@ class WeatherService(private val http: HttpClient = createHttpClient()) {
         if (includeAir && airValue == null && nmcValue?.air == null) notes.add("空气质量数据暂不可用")
 
         val current = nmcValue?.current ?: forecast.current
-        val daily = forecast.daily.map { day -> nmcValue?.daily?.get(day.date) ?: day }
+        val daily = forecast.daily.map { day ->
+            val nmcDay = nmcValue?.daily?.get(day.date)
+            if (nmcDay == null) day else nmcDay.copy(precipitationProbability = day.precipitationProbability)
+        }
+        val hourly = if (nmcHourly == null) {
+            forecast.hourly
+        } else {
+            val probability = forecast.hourly.associateBy { it.time.take(13) }
+            nmcHourly.map { point ->
+                point.copy(
+                    precipitationProbability = probability[point.time.take(13)]?.precipitationProbability ?: 0,
+                )
+            }
+        }
         if (nmcValue != null) {
             notes.add("实况与 7 天预报来自中央气象台，其余来自 Open-Meteo")
         } else if (place.nmcCode.isNotBlank()) {
@@ -52,7 +65,7 @@ class WeatherService(private val http: HttpClient = createHttpClient()) {
             source = if (nmcValue != null) "nmc+open-meteo" else "open-meteo",
             place = place,
             current = current,
-            hourly = nmcHourly ?: forecast.hourly,
+            hourly = hourly,
             daily = daily,
             trend = trendValue,
             air = nmcValue?.air ?: airValue,
