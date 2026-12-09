@@ -212,7 +212,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(6.dp))
             Text(text = "许可证：AGPL-3.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             Text(text = "源码：github.com/wzmwayne/easyweather", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-            Text(text = "数据：Open-Meteo（CC BY 4.0）、中国天气网趋势数据", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+            Text(text = "数据：中央气象台 nmc.cn、Open-Meteo（CC BY 4.0）、中国天气网趋势", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             Text(text = "不收集任何数据，无第三方统计组件。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             Spacer(modifier = Modifier.height(6.dp))
             Text(text = "趋势数据为统计参考，非精确预报。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f))

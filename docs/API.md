@@ -14,6 +14,7 @@
 | admin2 | 否 | 市 |
 | timezone | 否 | IANA 时区，默认 Asia/Shanghai |
 | cma | 否 | 中国天气网 9 位城市码，用于趋势数据 |
+| nmc | 否 | 中央气象台 5 位站点码，用于实况 / 7 天 / 48 小时 / AQI |
 | air | 否 | 是否返回空气质量，默认 true |
 
 响应：`WeatherBundle`（见下），附带 `Cache-Control: public, max-age=600`。
@@ -37,6 +38,8 @@
 | air | AirQuality? | 国标 AQI |
 | cachedAt | Long? | 客户端缓存时间（秒） |
 | notes | String[] | 降级说明 |
+
+逐时 / 逐日点额外带 `precipitationMm`（中央气象台降水量），降水概率为 Open-Meteo 与 nmc 降水量下限（60%）取较大值。
 
 所有数值均为标准单位：温度 °C、风速 km/h、气压 hPa、能见度 km、降水 mm、污染物 μg/m³。
 单位换算只在前端进行。
