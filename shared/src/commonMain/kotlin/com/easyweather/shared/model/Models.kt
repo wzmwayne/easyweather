@@ -51,6 +51,7 @@ data class HourlyPoint(
     val precipitationProbability: Int = 0,
     val weatherCode: Int = 0,
     val isDay: Boolean = true,
+    val precipitationMm: Double? = null,
 )
 
 @Serializable
@@ -67,6 +68,7 @@ data class DailyPoint(
     val eveningCode: Int? = null,
     val morningTemp: Double? = null,
     val eveningTemp: Double? = null,
+    val precipitationMm: Double? = null,
 )
 
 @Serializable

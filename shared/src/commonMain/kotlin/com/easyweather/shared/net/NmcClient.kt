@@ -50,8 +50,8 @@ class NmcClient(private val http: HttpClient) {
         val raw = response.data?.hourly.orEmpty().mapNotNull { point ->
             val minute = parseNmcTime(point.time) ?: return@mapNotNull null
             val temp = point.temperature ?: return@mapNotNull null
-            Triple(minute, temp, nmcIconToWmo(point.code))
-        }.sortedBy { it.first }
+            ParsedHour(minute, temp, nmcIconToWmo(point.code), point.precipitation ?: 0.0)
+        }.sortedBy { it.minute }
         if (raw.size < 2) return null
 
         val nowMinute = PlatformClock.nowMillis() / 60000L
@@ -59,16 +59,17 @@ class NmcClient(private val http: HttpClient) {
         val result = ArrayList<HourlyPoint>(48)
         for (i in 0 until 48) {
             val target = start + i * 60L
-            val index = raw.indexOfLast { it.first <= target }
+            val index = raw.indexOfLast { it.minute <= target }
             val a = raw.getOrNull(index) ?: raw.first()
             val b = raw.getOrNull(index + 1) ?: a
-            val ratio = if (b.first == a.first) {
+            val ratio = if (b.minute == a.minute) {
                 0.0
             } else {
-                ((target - a.first).toDouble() / (b.first - a.first)).coerceIn(0.0, 1.0)
+                ((target - a.minute).toDouble() / (b.minute - a.minute)).coerceIn(0.0, 1.0)
             }
-            val temp = a.second + (b.second - a.second) * ratio
-            val code = if (ratio < 0.5) a.third else b.third
+            val temp = a.temp + (b.temp - a.temp) * ratio
+            val code = if (ratio < 0.5) a.code else b.code
+            val precip = if (ratio < 0.5) a.precip else b.precip
             val local = target + 480L
             val hour = ((local % 1440L) / 60L).toInt()
             result.add(
@@ -78,6 +79,7 @@ class NmcClient(private val http: HttpClient) {
                     precipitationProbability = 0,
                     weatherCode = code,
                     isDay = hour in 6..18,
+                    precipitationMm = precip.takeIf { it > 0.0 },
                 ),
             )
         }
@@ -88,6 +90,8 @@ class NmcClient(private val http: HttpClient) {
         url.parameters.append("stationid", code)
     }
 }
+
+private data class ParsedHour(val minute: Long, val temp: Double, val code: Int, val precip: Double)
 
 private fun parseNmcTime(text: String): Long? {
     val parts = text.split(' ', '/', ':')
@@ -241,6 +245,7 @@ private fun NmcDay.toDaily(): DailyPoint? {
         eveningCode = nightCode,
         morningTemp = dayTemp,
         eveningTemp = nightTemp,
+        precipitationMm = precipitation,
     )
 }
 

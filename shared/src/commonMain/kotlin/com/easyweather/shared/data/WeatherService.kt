@@ -42,16 +42,22 @@ class WeatherService(private val http: HttpClient = createHttpClient()) {
         val current = nmcValue?.current ?: forecast.current
         val daily = forecast.daily.map { day ->
             val nmcDay = nmcValue?.daily?.get(day.date)
-            if (nmcDay == null) day else nmcDay.copy(precipitationProbability = day.precipitationProbability)
+            if (nmcDay == null) {
+                day
+            } else {
+                val probability = day.precipitationProbability
+                val floored = if ((nmcDay.precipitationMm ?: 0.0) > 0.0) maxOf(probability, 60) else probability
+                nmcDay.copy(precipitationProbability = floored)
+            }
         }
         val hourly = if (nmcHourly == null) {
             forecast.hourly
         } else {
             val probability = forecast.hourly.associateBy { it.time.take(13) }
             nmcHourly.map { point ->
-                point.copy(
-                    precipitationProbability = probability[point.time.take(13)]?.precipitationProbability ?: 0,
-                )
+                val base = probability[point.time.take(13)]?.precipitationProbability ?: 0
+                val floored = if ((point.precipitationMm ?: 0.0) > 0.0) maxOf(base, 60) else base
+                point.copy(precipitationProbability = floored)
             }
         }
         if (nmcValue != null) {
