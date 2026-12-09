@@ -62,7 +62,11 @@ class NmcClient(private val http: HttpClient) {
             val index = raw.indexOfLast { it.first <= target }
             val a = raw.getOrNull(index) ?: raw.first()
             val b = raw.getOrNull(index + 1) ?: a
-            val ratio = if (b.first == a.first) 0.0 else (target - a.first).toDouble() / (b.first - a.first)
+            val ratio = if (b.first == a.first) {
+                0.0
+            } else {
+                ((target - a.first).toDouble() / (b.first - a.first)).coerceIn(0.0, 1.0)
+            }
             val temp = a.second + (b.second - a.second) * ratio
             val code = if (ratio < 0.5) a.third else b.third
             val local = target + 480L
