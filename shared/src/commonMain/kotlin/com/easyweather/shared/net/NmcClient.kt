@@ -110,7 +110,8 @@ data class NmcAir(
 private fun NmcReal.toCurrent(): CurrentWeather? {
     val w = weather ?: return null
     val temp = w.temperature.valid() ?: return null
-    val now = PlatformClock.nowMillis() / 1000
+    val speed = wind?.speed
+    val degree = wind?.degree
     return CurrentWeather(
         time = publish_time,
         temperature = temp,
@@ -121,8 +122,8 @@ private fun NmcReal.toCurrent(): CurrentWeather? {
         isDay = isDaytime(sunriseSunset),
         cloudCover = 0,
         pressure = w.airpressure.valid() ?: 0.0,
-        windSpeed = ((wind?.speed.valid() ?: 0.0) * 3.6),
-        windDirection = (wind?.degree.valid() ?: 0.0).toInt(),
+        windSpeed = (speed.valid() ?: 0.0) * 3.6,
+        windDirection = (degree.valid() ?: 0.0).toInt(),
         windGust = 0.0,
     )
 }
