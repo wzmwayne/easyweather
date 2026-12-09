@@ -201,7 +201,7 @@ private fun NmcReal.toCurrent(): CurrentWeather? {
     val speed = wind?.speed
     val degree = wind?.degree
     return CurrentWeather(
-        time = publish_time,
+        time = publish_time.replace(" ", "T"),
         temperature = temp,
         apparentTemperature = w.feelst.valid() ?: temp,
         humidity = (w.humidity.valid() ?: 0.0).toInt(),
