@@ -26,11 +26,15 @@ class WeatherService(private val http: HttpClient = createHttpClient()) {
         val nmcJob = async {
             if (place.nmcCode.isBlank()) null else runCatching { nmc.load(place.nmcCode) }.getOrNull()
         }
+        val nmcHourlyJob = async {
+            if (place.nmcCode.isBlank()) null else runCatching { nmc.loadHourly(place.nmcCode) }.getOrNull()
+        }
 
         val forecast = forecastJob.await()
         val airValue = airJob?.await()
         val trendValue = trendJob.await()
         val nmcValue = nmcJob.await()
+        val nmcHourly = nmcHourlyJob.await()
 
         val notes = mutableListOf<String>()
         if (includeAir && airValue == null && nmcValue?.air == null) notes.add("空气质量数据暂不可用")
@@ -48,7 +52,7 @@ class WeatherService(private val http: HttpClient = createHttpClient()) {
             source = if (nmcValue != null) "nmc+open-meteo" else "open-meteo",
             place = place,
             current = current,
-            hourly = forecast.hourly,
+            hourly = nmcHourly ?: forecast.hourly,
             daily = daily,
             trend = trendValue,
             air = nmcValue?.air ?: airValue,

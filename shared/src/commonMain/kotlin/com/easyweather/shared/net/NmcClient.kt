@@ -3,6 +3,8 @@ package com.easyweather.shared.net
 import com.easyweather.shared.model.AirQuality
 import com.easyweather.shared.model.CurrentWeather
 import com.easyweather.shared.model.DailyPoint
+import com.easyweather.shared.model.HourlyPoint
+import com.easyweather.shared.util.Dates
 import com.easyweather.shared.util.PlatformClock
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -38,10 +40,91 @@ class NmcClient(private val http: HttpClient) {
         )
     }
 
+    suspend fun loadHourly(code: String): List<HourlyPoint>? {
+        if (code.isBlank()) return null
+        val response: NmcHourlyResponse = http.get("https://www.nmc.cn/rest/hourly") {
+            header("Referer", "https://www.nmc.cn/")
+            header("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+            installParam(code)
+        }.body()
+        val raw = response.data?.hourly.orEmpty().mapNotNull { point ->
+            val minute = parseNmcTime(point.time) ?: return@mapNotNull null
+            val temp = point.temperature ?: return@mapNotNull null
+            Triple(minute, temp, nmcIconToWmo(point.code))
+        }.sortedBy { it.first }
+        if (raw.size < 2) return null
+
+        val nowMinute = PlatformClock.nowMillis() / 60000L
+        val start = nowMinute / 60L * 60L
+        val result = ArrayList<HourlyPoint>(48)
+        for (i in 0 until 48) {
+            val target = start + i * 60L
+            val index = raw.indexOfLast { it.first <= target }
+            val a = raw.getOrNull(index) ?: raw.first()
+            val b = raw.getOrNull(index + 1) ?: a
+            val ratio = if (b.first == a.first) 0.0 else (target - a.first).toDouble() / (b.first - a.first)
+            val temp = a.second + (b.second - a.second) * ratio
+            val code = if (ratio < 0.5) a.third else b.third
+            val local = target + 480L
+            val hour = ((local % 1440L) / 60L).toInt()
+            result.add(
+                HourlyPoint(
+                    time = isoFromMinutes(local),
+                    temperature = temp,
+                    precipitationProbability = 0,
+                    weatherCode = code,
+                    isDay = hour in 6..18,
+                ),
+            )
+        }
+        return result
+    }
+
     private fun io.ktor.client.request.HttpRequestBuilder.installParam(code: String) {
         url.parameters.append("stationid", code)
     }
 }
+
+private fun parseNmcTime(text: String): Long? {
+    val parts = text.split(' ', '/', ':')
+    if (parts.size < 5) return null
+    val year = parts[0].toIntOrNull() ?: return null
+    val month = parts[1].toIntOrNull() ?: return null
+    val day = parts[2].toIntOrNull() ?: return null
+    val hour = parts[3].toIntOrNull() ?: return null
+    val minute = parts[4].toIntOrNull() ?: return null
+    return Dates.epochDay(year, month, day) * 1440L + hour * 60L + minute - 480L
+}
+
+private fun isoFromMinutes(localMinutes: Long): String {
+    val dayIndex = if (localMinutes >= 0) localMinutes / 1440L else (localMinutes - 1439L) / 1440L
+    val minuteOfDay = (localMinutes - dayIndex * 1440L).toInt()
+    val date = Dates.fromEpochDay(dayIndex)
+    val hour = minuteOfDay / 60
+    val minute = minuteOfDay % 60
+    return date.substring(0, 4) + "-" + date.substring(4, 6) + "-" + date.substring(6, 8) +
+        "T" + Dates.pad(hour.toLong(), 2) + ":" + Dates.pad(minute.toLong(), 2)
+}
+
+@Serializable
+data class NmcHourlyResponse(val msg: String = "", val code: Int = 0, val data: NmcHourlyData? = null)
+
+@Serializable
+data class NmcHourlyData(val hourly: List<NmcHourPoint> = emptyList(), val lastUpdate: String = "")
+
+@Serializable
+data class NmcHourPoint(
+    val time: String = "",
+    val text: String = "",
+    val code: String = "",
+    val temperature: Double? = null,
+    val precipitation: Double? = null,
+    val humidity: Double? = null,
+    val windDirectionDegree: Double? = null,
+    val windSpeed: Double? = null,
+    val pressure: Double? = null,
+    val visibility: Double? = null,
+)
 
 private fun Double?.valid(): Double? = if (this == null || this >= 9999.0 || this <= -9999.0) null else this
 
