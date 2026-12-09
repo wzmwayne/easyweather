@@ -10,6 +10,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonPrimitive
 
 data class NmcSnapshot(
     val current: CurrentWeather?,
@@ -66,7 +67,7 @@ data class NmcReal(
 
 @Serializable
 data class NmcWeather(
-    val temperature: Double? = null,
+    val temperature: JsonPrimitive? = null,
     val humidity: Double? = null,
     val airpressure: Double? = null,
     val rain: Double? = null,
@@ -109,7 +110,7 @@ data class NmcAir(
 
 private fun NmcReal.toCurrent(): CurrentWeather? {
     val w = weather ?: return null
-    val temp = w.temperature.valid() ?: return null
+    val temp = w.temperature?.content?.toDoubleOrNull() ?: return null
     val speed = wind?.speed
     val degree = wind?.degree
     return CurrentWeather(
@@ -137,8 +138,8 @@ private fun isDaytime(sun: NmcSun?): Boolean {
 }
 
 private fun NmcDay.toDaily(): DailyPoint? {
-    val dayTemp = day?.weather?.temperature?.toDoubleOrNull()
-    val nightTemp = night?.weather?.temperature?.toDoubleOrNull()
+    val dayTemp = day?.weather?.temperature?.content?.toDoubleOrNull()
+    val nightTemp = night?.weather?.temperature?.content?.toDoubleOrNull()
     if (dayTemp == null || nightTemp == null) return null
     if (dayTemp >= 9999 || nightTemp >= 9999) return null
     val dayCode = nmcIconToWmo(day?.weather?.img ?: "")
