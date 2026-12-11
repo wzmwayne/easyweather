@@ -42,7 +42,6 @@ class WeatherRepository(
                 parameter("admin1", place.admin1)
                 parameter("admin2", place.admin2)
                 parameter("timezone", place.timezone)
-                parameter("cma", place.cmaCode)
                 parameter("nmc", place.nmcCode)
                 parameter("air", includeAir)
             }.body()

@@ -212,7 +212,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(6.dp))
             Text(text = "许可证：AGPL-3.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             Text(text = "源码：github.com/wzmwayne/easyweather", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-            Text(text = "数据：中央气象台 nmc.cn、Open-Meteo（CC BY 4.0）、中国天气网趋势", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+            Text(text = "数据：中央气象台 nmc.cn", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             Text(text = "不收集任何数据，无第三方统计组件。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             Spacer(modifier = Modifier.height(6.dp))
             Text(text = "趋势数据为统计参考，非精确预报。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f))
@@ -224,7 +224,6 @@ fun SettingsScreen(
     if (showAddDialog) {
         AddCityDialog(
             existingIds = settings.cities.map { it.id }.toSet(),
-            repository = repository,
             services = services,
             onDismiss = { showAddDialog = false },
             onPick = { city ->
@@ -284,14 +283,11 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun AddCityDialog(
     existingIds: Set<String>,
-    repository: WeatherRepository,
     services: PlatformServices,
     onDismiss: () -> Unit,
     onPick: (Place) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    var onlineResults by remember { mutableStateOf<List<Place>>(emptyList()) }
-    var searching by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val localResults = remember(query) { CityCatalog.search(query, 40) }
@@ -312,19 +308,6 @@ private fun AddCityDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = {
                         scope.launch {
-                            searching = true
-                            hint = ""
-                            try {
-                                onlineResults = repository.searchOnline(query)
-                                if (onlineResults.isEmpty()) hint = "在线搜索无结果"
-                            } catch (t: Throwable) {
-                                hint = "在线搜索失败：" + (t.message ?: "网络异常")
-                            }
-                            searching = false
-                        }
-                    }) { Text(text = if (searching) "搜索中…" else "在线搜索") }
-                    TextButton(onClick = {
-                        scope.launch {
                             hint = ""
                             val point = services.locate()
                             if (point == null) {
@@ -339,7 +322,7 @@ private fun AddCityDialog(
                     Text(text = hint, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                val results = if (onlineResults.isNotEmpty()) onlineResults else localResults
+                val results = localResults
                 LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
                     items(results) { place ->
                         Row(
@@ -349,7 +332,7 @@ private fun AddCityDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(text = place.displayName, fontSize = 14.sp)
                                 Text(
-                                    text = levelText(place.level) + (if (place.id.startsWith("geo:")) " · 在线检索" else ""),
+                                    text = levelText(place.level),
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                                 )

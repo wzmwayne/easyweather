@@ -194,15 +194,9 @@ private fun CurrentCard(bundle: WeatherBundle, settings: AppSettings) {
             Spacer(modifier = Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
                 Metric("能见度", current.visibility?.let { Units.round1(it) + " km" } ?: "—", Modifier.weight(1f))
-                Metric("紫外线", current.uvIndex?.let { Units.round1(it) } ?: "—", Modifier.weight(1f))
-                Metric("露点", current.dewPoint?.let { Units.temperature(it, settings.tempUnit) } ?: "—", Modifier.weight(1f))
+                Metric("云量", current.cloudCover.toString() + "%", Modifier.weight(1f))
+                Metric("降水", Units.round1(current.precipitation) + " mm", Modifier.weight(1f))
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = "云量 " + current.cloudCover.toString() + "%" + (if (current.windGust > 0) " · 阵风 " + Units.wind(current.windGust, settings.windUnit) else ""),
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
-            )
         }
     }
 }
@@ -272,7 +266,7 @@ private fun Footer(bundle: WeatherBundle) {
             Text(text = note, fontSize = 11.sp, color = Color(0xFFE0A030))
         }
         Text(
-            text = "数据：Open-Meteo（CC BY 4.0）· 趋势：中国天气网" + cachedText,
+            text = "数据：中央气象台 nmc.cn" + cachedText,
             fontSize = 10.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
         )

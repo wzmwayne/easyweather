@@ -118,8 +118,9 @@ fun HourlyChartSection(points: List<HourlyPoint>, settings: AppSettings, current
                         val maxValue = values.maxOrNull() ?: 1.0
                         drawSeries(values, minValue, maxValue, WarmColor, false)
                         points.forEachIndexed { index, point ->
-                            if (point.precipitationProbability > 0) {
-                                val barHeight = size.height * 0.2f * point.precipitationProbability / 100f
+                            val mm = point.precipitationMm ?: 0.0
+                            if (mm > 0.0) {
+                                val barHeight = size.height * 0.25f * (mm.coerceAtMost(5.0) / 5.0).toFloat()
                                 drawRect(
                                     color = Color(0x334A90E2),
                                     topLeft = Offset(xAt(index, count) - 7f, size.height - barHeight),
@@ -148,25 +149,18 @@ fun HourlyChartSection(points: List<HourlyPoint>, settings: AppSettings, current
 
 @Composable
 fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
-    val days = buildList {
-        for (day in bundle.daily) {
-            add(
-                ChartDay(
-                    date = day.date,
-                    high = day.tempMax,
-                    low = day.tempMin,
-                    weatherCode = day.weatherCode,
-                    isTrend = false,
-                    morningCode = day.morningCode,
-                    eveningCode = day.eveningCode,
-                    morningTemp = day.morningTemp,
-                    eveningTemp = day.eveningTemp,
-                ),
-            )
-        }
-        for (point in bundle.trend?.points.orEmpty()) {
-            add(ChartDay(point.date, point.tempMax, point.tempMin, null, true))
-        }
+    val days = bundle.daily.map { day ->
+        ChartDay(
+            date = day.date,
+            high = day.tempMax,
+            low = day.tempMin,
+            weatherCode = day.weatherCode,
+            isTrend = false,
+            morningCode = day.morningCode,
+            eveningCode = day.eveningCode,
+            morningTemp = day.morningTemp,
+            eveningTemp = day.eveningTemp,
+        )
     }
     if (days.isEmpty()) return
     val step = 62.dp
@@ -188,12 +182,7 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
         scrollState.scrollTo(target.toInt().coerceIn(0, scrollState.maxValue))
     }
 
-    val trendError = bundle.trend?.error
-    val note = when {
-        trendError != null -> "趋势数据暂不可用：" + trendError
-        bundle.trend?.points.isNullOrEmpty() -> "趋势数据暂不可用"
-        else -> "17 天后为趋势数据（灰色虚线），非精确预报"
-    }
+    val note = "中央气象台逐日预报，早/晚分别对应白天与夜间"
 
     Card(
         modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
@@ -201,7 +190,7 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
     ) {
         Column(modifier = Modifier.padding(vertical = 14.dp)) {
             Text(
-                text = "逐日预报与 16-40 天趋势",
+                text = "7 天预报",
                 modifier = Modifier.padding(horizontal = 16.dp),
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Medium,
@@ -257,17 +246,8 @@ fun ForecastChartSection(bundle: WeatherBundle, settings: AppSettings) {
                         val all = days.flatMap { listOfNotNull(it.high, it.low) }
                         val minValue = all.minOrNull() ?: 0.0
                         val maxValue = all.maxOrNull() ?: 1.0
-                        val trendStart = days.indexOfFirst { it.isTrend }
-                        val preciseHigh = days.mapIndexed { index, day -> if (index < trendStart) day.high else null }
-                        val preciseLow = days.mapIndexed { index, day -> if (index < trendStart) day.low else null }
-                        drawSeries(preciseHigh, minValue, maxValue, WarmColor, false)
-                        drawSeries(preciseLow, minValue, maxValue, ColdColor, false)
-                        if (trendStart >= 0) {
-                            val trendHigh = days.mapIndexed { index, day -> if (index + 1 >= trendStart) day.high else null }
-                            val trendLow = days.mapIndexed { index, day -> if (index + 1 >= trendStart) day.low else null }
-                            drawSeries(trendHigh, minValue, maxValue, dim, true)
-                            drawSeries(trendLow, minValue, maxValue, dim, true)
-                        }
+                        drawSeries(days.map { it.high }, minValue, maxValue, WarmColor, false)
+                        drawSeries(days.map { it.low }, minValue, maxValue, ColdColor, false)
                     }
                     Row {
                         for (day in days) {

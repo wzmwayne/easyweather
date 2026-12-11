@@ -50,7 +50,14 @@ class NmcClient(private val http: HttpClient) {
         val raw = response.data?.hourly.orEmpty().mapNotNull { point ->
             val minute = parseNmcTime(point.time) ?: return@mapNotNull null
             val temp = point.temperature ?: return@mapNotNull null
-            ParsedHour(minute, temp, nmcIconToWmo(point.code), point.precipitation ?: 0.0)
+            ParsedHour(
+                minute = minute,
+                temp = temp,
+                code = nmcIconToWmo(point.code),
+                precip = point.precipitation ?: 0.0,
+                visibility = point.visibility ?: 0.0,
+                cloud = point.totalCloudCover ?: 0.0,
+            )
         }.sortedBy { it.minute }
         if (raw.size < 2) return null
 
@@ -80,6 +87,8 @@ class NmcClient(private val http: HttpClient) {
                     weatherCode = code,
                     isDay = hour in 6..18,
                     precipitationMm = precip.takeIf { it > 0.0 },
+                    visibilityKm = (if (ratio < 0.5) a.visibility else b.visibility).takeIf { it > 0.0 },
+                    cloudCoverPct = (if (ratio < 0.5) a.cloud else b.cloud).toInt(),
                 ),
             )
         }
@@ -91,7 +100,14 @@ class NmcClient(private val http: HttpClient) {
     }
 }
 
-private data class ParsedHour(val minute: Long, val temp: Double, val code: Int, val precip: Double)
+private data class ParsedHour(
+    val minute: Long,
+    val temp: Double,
+    val code: Int,
+    val precip: Double,
+    val visibility: Double,
+    val cloud: Double,
+)
 
 private fun parseNmcTime(text: String): Long? {
     val parts = text.split(' ', '/', ':')
@@ -132,6 +148,7 @@ data class NmcHourPoint(
     val windSpeed: Double? = null,
     val pressure: Double? = null,
     val visibility: Double? = null,
+    val totalCloudCover: Double? = null,
 )
 
 private fun Double?.valid(): Double? = if (this == null || this >= 9999.0 || this <= -9999.0) null else this

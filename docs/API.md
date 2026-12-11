@@ -13,8 +13,7 @@
 | admin1 | 否 | 省 |
 | admin2 | 否 | 市 |
 | timezone | 否 | IANA 时区，默认 Asia/Shanghai |
-| cma | 否 | 中国天气网 9 位城市码，用于趋势数据 |
-| nmc | 否 | 中央气象台 5 位站点码，用于实况 / 7 天 / 48 小时 / AQI |
+| nmc | 否 | 中央气象台 5 位站点码，必需；缺失时返回错误 |
 | air | 否 | 是否返回空气质量，默认 true |
 
 响应：`WeatherBundle`（见下），附带 `Cache-Control: public, max-age=600`。
@@ -34,7 +33,7 @@
 | current | CurrentWeather? | 当前天气 |
 | hourly | HourlyPoint[] | 最多 48 小时 |
 | daily | DailyPoint[] | 最多 16 天 |
-| trend | TrendBlock? | 17–40 天趋势，含 error 字段说明不可用原因 |
+| trend | TrendBlock? | 保留字段，当前恒为 null |
 | air | AirQuality? | 国标 AQI |
 | cachedAt | Long? | 客户端缓存时间（秒） |
 | notes | String[] | 降级说明 |

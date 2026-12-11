@@ -52,6 +52,8 @@ data class HourlyPoint(
     val weatherCode: Int = 0,
     val isDay: Boolean = true,
     val precipitationMm: Double? = null,
+    val visibilityKm: Double? = null,
+    val cloudCoverPct: Int? = null,
 )
 
 @Serializable
