@@ -307,9 +307,8 @@ private fun relativeDayLabel(date: String, today: String): String {
 }
 
 private fun DrawScope.xAt(index: Int, count: Int): Float {
-    if (count <= 1) return size.width / 2f
-    val pad = 10.dp.toPx()
-    return pad + (size.width - 2 * pad) * index / (count - 1f)
+    if (count <= 0) return size.width / 2f
+    return (index + 0.5f) * size.width / count
 }
 
 private fun DrawScope.drawSeries(
