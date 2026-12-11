@@ -26,10 +26,24 @@ def geocode(name):
         return None
 
 
+PROV_SUFFIX = ["省", "市", "自治区", "特别行政区", "壮族", "回族", "维吾尔"]
+
+
+def norm_province(name):
+    for s in PROV_SUFFIX:
+        name = name.replace(s, "")
+    return name
+
+
 def main():
     nmc = json.load(open(NMC, encoding="utf-8"))
     cities = json.load(open(CITY, encoding="utf-8"))
     have = {norm(c["name"]) for c in cities}
+
+    parent = {}
+    for c in cities:
+        if norm(c["name"]) == norm(c.get("city", "")):
+            parent.setdefault(norm_province(c["province"]), (c["lat"], c["lon"]))
 
     missing = []
     for item in nmc:
@@ -42,7 +56,10 @@ def main():
     for item in missing:
         g = geocode(item["name"])
         if g is None:
-            continue
+            fallback = parent.get(norm_province(item["province"]))
+            if fallback is None:
+                continue
+            g = {"latitude": fallback[0], "longitude": fallback[1]}
         cities.append({
             "code": "nmc" + item["nmcCode"],
             "name": norm(item["name"]),
